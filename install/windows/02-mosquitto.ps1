@@ -1,6 +1,6 @@
 <#
-.SYNOPSIS  以 Docker 啟動 Mosquitto（1883；可選 websockets 9001 僅綁 127.0.0.1 給監視頁）。
-.NOTES     防火牆規則需要「系統管理員」身分執行。
+.SYNOPSIS  Start Mosquitto with Docker (1883; optional websockets 9001 bound to 127.0.0.1 only, for the monitor page).
+.NOTES     Firewall rules require running as Administrator.
 #>
 param(
     [string]$BaseDir = 'C:\mosquitto',
@@ -29,4 +29,4 @@ if (-not (Get-NetFirewallRule -DisplayName 'Zalio MQTT 1883' -ErrorAction Silent
     New-NetFirewallRule -DisplayName 'Zalio MQTT 1883' -Direction Inbound -Protocol TCP `
         -LocalPort 1883 -Action Allow -Profile Private | Out-Null
 }
-Write-Host "完成。allow_anonymous 只適合家用區網；切勿對外開放 1883。"
+Write-Host "Done. allow_anonymous is only suitable for a home LAN; never expose 1883 to the internet."

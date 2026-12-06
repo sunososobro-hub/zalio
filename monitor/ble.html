@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>手機藍牙即時監視</title>
+<title>Phone Bluetooth Live Monitor</title>
 <script src="https://unpkg.com/mqtt@5/dist/mqtt.min.js"></script>
 <style>
   :root { --bg:#fafaf8; --fg:#1c1c1a; --muted:#6b6b66; --line:#d8d8d2; --in:#1e8449; --out:#9a9a94; --card:#fff; }
@@ -23,19 +23,19 @@
 </head>
 <body>
 <main>
-  <h1>手機藍牙即時監視 · ESP32</h1>
-  <p class="sub">門檻 <span id="thr">4</span> m 內＝在房間；超過 10 秒沒訊號＝離開 · <span id="conn">連線中…</span></p>
+  <h1>Phone Bluetooth Live Monitor · ESP32</h1>
+  <p class="sub">Threshold <span id="thr">4</span> m or closer = in room; no signal for 10 s = left · <span id="conn">Connecting…</span></p>
   <p class="state" id="state">—</p>
   <div class="row">
-    <div class="tile"><div class="k">距離</div><div class="v" id="dist">—</div></div>
-    <div class="tile"><div class="k">訊號強度 RSSI</div><div class="v" id="rssi">—</div></div>
-    <div class="tile"><div class="k">上次收到</div><div class="v" id="ago">—</div></div>
+    <div class="tile"><div class="k">Distance</div><div class="v" id="dist">—</div></div>
+    <div class="tile"><div class="k">Signal strength RSSI</div><div class="v" id="rssi">—</div></div>
+    <div class="tile"><div class="k">Last received</div><div class="v" id="ago">—</div></div>
   </div>
   <canvas id="c"></canvas>
-  <p class="note">線：距離（m），最近 60 秒。虛線：門檻。ESP32 只回報門檻內的訊號，超出範圍時線會中斷。</p>
+  <p class="note">Line: distance (m) over the last 60 seconds. Dashed line: threshold. The ESP32 only reports signals within the threshold, so the line breaks when out of range.</p>
 </main>
 <script>
-// 設定：改下面常數，或用網址 hash：ble.html#id=iBeacon:<uuid>-<major>-<minor>&room=<room>&ws=ws://127.0.0.1:9001
+// Settings: edit the constants below, or use the URL hash: ble.html#id=iBeacon:<uuid>-<major>-<minor>&room=<room>&ws=ws://127.0.0.1:9001
 const H = new URLSearchParams(location.hash.slice(1));
 const ID = H.get("id") || "<YOUR_IBEACON_ID>";
 const ROOM = H.get("room") || "<room>";
@@ -43,10 +43,10 @@ const WS = H.get("ws") || "ws://127.0.0.1:9001";
 const pts = []; let last = 0, thr = 4;
 const $ = s => document.getElementById(s);
 const client = mqtt.connect(WS);
-client.on("connect", () => { $("conn").textContent = "已連線"; client.subscribe(`espresense/devices/${ID}/#`); client.subscribe(`espresense/rooms/${ROOM}/max_distance`); });
-client.on("close", () => $("conn").textContent = "斷線，重連中…");
+client.on("connect", () => { $("conn").textContent = "Connected"; client.subscribe(`espresense/devices/${ID}/#`); client.subscribe(`espresense/rooms/${ROOM}/max_distance`); });
+client.on("close", () => $("conn").textContent = "Disconnected, reconnecting…");
 client.on("message", (t, m) => {
-  if (t.endsWith("max_distance")) { thr = parseFloat(m) || 0; $("thr").textContent = thr || "不限"; return; }
+  if (t.endsWith("max_distance")) { thr = parseFloat(m) || 0; $("thr").textContent = thr || "No limit"; return; }
   const j = JSON.parse(m); last = Date.now();
   pts.push({ t:last, d:j.distance });
   $("dist").textContent = j.distance.toFixed(2) + " m";
@@ -57,16 +57,16 @@ function draw(){
   const now = Date.now();
   while (pts.length && now - pts[0].t > 60000) pts.shift();
   const inside = last && now - last < 10000;
-  $("state").textContent = inside ? "在房間" : "不在房間";
+  $("state").textContent = inside ? "In room" : "Not in room";
   $("state").style.color = inside ? css("--in") : css("--out");
-  $("ago").textContent = last ? ((now - last)/1000).toFixed(1) + " 秒前" : "—";
+  $("ago").textContent = last ? ((now - last)/1000).toFixed(1) + " s ago" : "—";
   const c = $("c"), r = devicePixelRatio, W = c.clientWidth, H = c.clientHeight;
   c.width = W*r; c.height = H*r; const g = c.getContext("2d"); g.scale(r,r);
   const maxD = Math.max(6, thr + 1), pad = 28;
   const x = t => pad + (W - pad - 8) * (1 - (now - t)/60000), y = d => 8 + (H - 30) * (1 - Math.min(d,maxD)/maxD);
   g.font = "11px sans-serif"; g.fillStyle = css("--muted"); g.strokeStyle = css("--line"); g.lineWidth = 1;
   for (let d = 0; d <= maxD; d += 2) { g.beginPath(); g.moveTo(pad, y(d)); g.lineTo(W-8, y(d)); g.stroke(); g.fillText(d+"m", 2, y(d)+4); }
-  g.fillText("60 秒前", pad, H-4); g.fillText("現在", W-34, H-4);
+  g.fillText("60 s ago", pad, H-4); g.fillText("Now", W-34, H-4);
   if (thr) { g.setLineDash([5,4]); g.strokeStyle = css("--in"); g.beginPath(); g.moveTo(pad, y(thr)); g.lineTo(W-8, y(thr)); g.stroke(); g.setLineDash([]); }
   g.strokeStyle = css("--fg"); g.lineWidth = 2; g.beginPath();
   pts.forEach((p,i) => { const gap = i && p.t - pts[i-1].t > 3000; (i===0||gap) ? g.moveTo(x(p.t), y(p.d)) : g.lineTo(x(p.t), y(p.d)); });

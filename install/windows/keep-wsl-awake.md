@@ -1,10 +1,12 @@
-# 讓 WSL 保持運作
+[繁體中文](keep-wsl-awake.zh-TW.md)
 
-WSL 在沒有任何行程/視窗時可能自動關閉，matter-server 容器會跟著停止，燈就不會動。
+# Keep WSL running
 
-做法（擇一）：
-- 開機後以排程工作（隱藏視窗）執行：`wsl -d Ubuntu -- sleep infinity`。
-- 工作排程器：觸發條件「登入時」，動作 `wsl.exe -d Ubuntu -- sleep infinity`，勾選「隱藏」。
-- 確認 Docker 服務會啟動：`wsl -d Ubuntu -u root -- service docker start`。
+WSL may shut itself down when no process or window is open; the matter-server container then stops and the light stops responding.
 
-重開機後請檢查 `docker ps` 內 matter-server 是否在跑。
+Options (pick one):
+- After boot, run `wsl -d Ubuntu -- sleep infinity` as a scheduled task (hidden window).
+- Task Scheduler: trigger "At log on", action `wsl.exe -d Ubuntu -- sleep infinity`, tick "Hidden".
+- Make sure the Docker service starts: `wsl -d Ubuntu -u root -- service docker start`.
+
+After a reboot, check with `docker ps` that matter-server is running.
