@@ -1,0 +1,10 @@
+# secrets / local config
+*.local.*
+secrets.yaml
+.env
+.storage/
+*.log
+# OS / editor
+Thumbs.db
+.DS_Store
+.vscode/

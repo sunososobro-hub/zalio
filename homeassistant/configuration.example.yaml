@@ -1,0 +1,14 @@
+# 把這段合併進你的 C:\ha-config\configuration.yaml
+# 不要用 mqtt_room：它每 30 秒輪詢一次，進房間要等 10-40 秒才會有反應。
+# 改用 mqtt binary_sensor：ESPresense 一有訊息就變 ON，過 off_delay 秒沒訊息就變 OFF。
+mqtt:
+  binary_sensor:
+    - name: "phone_in_room"
+      unique_id: zalio_phone_in_room
+      # <YOUR_IBEACON_ID> 例：iBeacon:<uuid>-<major>-<minor>（見 esp32/README.md）
+      # <room> 要和 ESPresense 設定的房間名稱一致（小寫、底線）
+      state_topic: "espresense/devices/<YOUR_IBEACON_ID>/<room>"
+      value_template: "ON"
+      payload_on: "ON"
+      off_delay: 5   # 秒；不要設 1，會閃爍（見 docs/pitfalls.md）
+      device_class: occupancy
