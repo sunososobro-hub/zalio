@@ -1,6 +1,6 @@
 <#
-.SYNOPSIS  以 Docker Desktop 啟動 Home Assistant（port 8123）。
-.NOTES     防火牆規則需要「系統管理員」身分執行。
+.SYNOPSIS  Start Home Assistant with Docker Desktop (port 8123).
+.NOTES     Firewall rules require running as Administrator.
 #>
 param(
     [string]$ConfigDir = 'C:\ha-config',
@@ -18,4 +18,4 @@ if (-not (Get-NetFirewallRule -DisplayName 'Zalio HomeAssistant 8123' -ErrorActi
     New-NetFirewallRule -DisplayName 'Zalio HomeAssistant 8123' -Direction Inbound -Protocol TCP `
         -LocalPort 8123 -Action Allow -Profile Private | Out-Null
 }
-Write-Host "完成。開啟 http://localhost:8123 。切勿對外 port-forward 8123。"
+Write-Host "Done. Open http://localhost:8123 . Never port-forward 8123 to the internet."

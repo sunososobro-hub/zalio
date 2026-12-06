@@ -1,20 +1,20 @@
+[繁體中文](README.zh-TW.md)
+
 # Zalio
 
-**English summary:** Zalio is a fully local kit that turns on a light about 1-2 seconds after you walk into a room carrying your phone, and turns it off after you leave. An Android phone broadcasts an iBeacon (Home Assistant Companion app), an ESP32 running ESPresense reports it over MQTT (Mosquitto), Home Assistant switches your existing Matter wall switch through python-matter-server. Everything runs on one Windows PC; no cloud. Docs are in Traditional Chinese. Licensed under Apache-2.0.
+Zalio is a fully local kit that turns on a light about 1-2 seconds after you walk into a room carrying your phone, and turns it off after you leave. An Android phone broadcasts an iBeacon (Home Assistant Companion app), an ESP32 running ESPresense reports it over MQTT (Mosquitto), and Home Assistant switches your existing Matter wall switch through python-matter-server. Everything runs on one Windows PC; no cloud.
 
----
+## What is this
 
-## 這是什麼
+Walk into a room with your phone and the light turns on within about 1-2 seconds; it turns off automatically after you leave. Everything runs on your local network, with no cloud, and uses the Matter smart switch you already have. "Zalio" is a made-up brand name with no particular meaning.
 
-帶著手機走進房間，燈約 1-2 秒內亮；離開後自動關。全程在區網內運作，不需要雲端，使用你現有的 Matter 智慧開關。「Zalio」是自創品牌名，沒有特別含意。
-
-## 架構
+## Architecture
 
 ```
- Android 手機                    房間內 ESP32                 Windows PC
+ Android phone                   ESP32 in the room            Windows PC
  HA Companion App   BLE         ESPresense        MQTT       ┌─────────────────────────────┐
- "BLE Transmitter" ───────────▶ (房間名、4m)  ───────────▶   │ Mosquitto (Docker) :1883     │
- iBeacon, High,                                              │   └─ ws :9001 (僅 127.0.0.1) │
+ "BLE Transmitter" ───────────▶ (room name, 4m) ───────────▶ │ Mosquitto (Docker) :1883     │
+ iBeacon, High,                                              │   └─ ws :9001 (127.0.0.1 only)│
  Low Latency                                                 │ Home Assistant (Docker) :8123│
                                                              │   └─ mqtt binary_sensor      │
                                                              │ WSL Ubuntu + docker.io       │
@@ -22,50 +22,50 @@
                                                              └──────────────┬──────────────┘
                                                                   Matter    │ ws://<PC_IP>:5580/ws
                                                                             ▼
-                                                      Matter 閘道（任何品牌） ─▶ 牆壁開關 ─▶ 燈
+                                                  Matter gateway (any brand) ─▶ wall switch ─▶ light
 ```
 
-為什麼 matter-server 放在 WSL：Docker Desktop 的 VM 會擋掉 mDNS，Matter 配對會逾時。WSL 使用 `networkingMode=mirrored` 加 `--network=host` 即可解決。
+Why matter-server runs in WSL: the Docker Desktop VM blocks mDNS, so Matter pairing times out. Using WSL with `networkingMode=mirrored` plus `--network=host` fixes it.
 
-## 實測時間
+## Measured timing
 
-| 動作 | 時間 | 備註 |
+| Action | Time | Notes |
 |---|---|---|
-| 進房間 → 燈亮 | 約 1-2 秒 | demo 實測 |
-| 離開 → 燈滅 | 約 5-8 秒 | 估計值（off_delay 5 秒 + 偵測與開關延遲） |
+| Enter room → light on | about 1-2 s | measured in a demo |
+| Leave room → light off | about 5-8 s | estimate (off_delay 5 s + detection and switch latency) |
 
-## 硬體清單
+## Hardware
 
-- 一顆 ESP32 開發板（約 NT$150）
-- Android 手機（安裝 Home Assistant Companion app）
-- 一台常開的 Windows PC（Docker Desktop、WSL2）
-- 既有的 Matter 智慧開關與 Matter 閘道
+- One ESP32 dev board (about NT$150)
+- An Android phone (with the Home Assistant Companion app installed)
+- An always-on Windows PC (Docker Desktop, WSL2)
+- An existing Matter smart switch and Matter gateway
 
-## 快速開始
+## Quick start
 
-1. 以系統管理員開 PowerShell 5.1，依序執行 `install/windows/01-homeassistant.ps1`、`02-mosquitto.ps1`、`03-wsl-mirrored.ps1`（之後 `wsl --shutdown`）。
-2. 進入 WSL Ubuntu，執行 `install/windows/04-matter-server.sh`；並參考 `keep-wsl-awake.md`。
-3. 在 HA 加入 Matter 整合，網址 `ws://<PC_IP>:5580/ws`。若配對碼是 11 位數，用 `pin-from-pairing-code.ps1` 轉成 8 位數 PIN。
-4. 依 `esp32/README.md` 燒錄 ESP32 並設定；手機 App 開啟 BLE Transmitter（iBeacon、功率 High、Low Latency）。
-5. 把 `homeassistant/*.example.yaml` 合併進你的 HA 設定，替換 `<YOUR_IBEACON_ID>`、`<room>`、`<YOUR_SWITCH_ENTITY>`，重新載入。
-6. 用 `monitor/ble.html` 即時檢查距離與訊號（需 Mosquitto 的 9001）。
+1. Open PowerShell 5.1 as Administrator and run `install/windows/01-homeassistant.ps1`, `02-mosquitto.ps1`, `03-wsl-mirrored.ps1` in order (then `wsl --shutdown`).
+2. Enter WSL Ubuntu and run `install/windows/04-matter-server.sh`; also see `install/windows/keep-wsl-awake.md`.
+3. In HA, add the Matter integration with the URL `ws://<PC_IP>:5580/ws`. If your pairing code is 11 digits, use `pin-from-pairing-code.ps1` to convert it to an 8-digit PIN.
+4. Flash and configure the ESP32 following `esp32/README.md`; on the phone, enable BLE Transmitter in the app (iBeacon, power High, Low Latency).
+5. Merge `homeassistant/*.example.yaml` into your HA configuration, replace `<YOUR_IBEACON_ID>`, `<room>`, `<YOUR_SWITCH_ENTITY>`, and reload.
+6. Use `monitor/ble.html` to check distance and signal live (requires port 9001 on Mosquitto).
 
-踩雷請先看 `docs/pitfalls.md`。
+Read `docs/pitfalls.md` first for known gotchas.
 
-## 限制
+## Limitations
 
-- 偵測的是「手機」，不是「人」；手機放著不動，燈就一直亮。
-- PC 必須保持開機（HA、MQTT、matter-server 都在上面）。
-- 單一節點分不出門內或門外，請把 ESP32 放在房間離門最遠的一側。
-- 手機電量與藍牙省電設定可能影響廣播。
+- It detects the phone, not the person; if the phone sits still, the light stays on.
+- The PC must stay powered on (HA, MQTT and matter-server all run on it).
+- A single node cannot tell inside the door from outside it; place the ESP32 on the side of the room farthest from the door.
+- Phone battery and Bluetooth power-saving settings can affect the broadcast.
 
-## 安全注意
+## Security notes
 
-- 所有 port（8123、5580、1883）僅限區網，**絕對不要** port-forward 8123/5580/1883。
-- 需要遠端存取請用 Tailscale 之類的 VPN。
-- Mosquitto 範例是 `allow_anonymous true`，僅適合可信任的家用網路；防火牆規則限定 Private 設定檔。
-- WebSocket 9001 只綁 127.0.0.1。
+- All ports (8123, 5580, 1883) are LAN-only. **Never** port-forward 8123/5580/1883.
+- For remote access, use a VPN such as Tailscale.
+- The Mosquitto example uses `allow_anonymous true`, which is only suitable for a trusted home network; the firewall rules are limited to the Private profile.
+- WebSocket 9001 is bound to 127.0.0.1 only.
 
-## 授權
+## License
 
-Apache-2.0，見 `LICENSE` 與 `NOTICE`。
+Apache-2.0; see `LICENSE` and `NOTICE`.

@@ -1,9 +1,11 @@
-# 踩雷紀錄
+[繁體中文](pitfalls.zh-TW.md)
 
-1. **Matter 配對逾時**：Docker Desktop 的 VM 擋 mDNS，容器內找不到 Matter 裝置。解法：matter-server 改跑在 WSL Ubuntu 的 docker.io，使用 `--network=host`，並在 `.wslconfig` 設 `networkingMode=mirrored`。
-2. **HA「新增共用裝置」只吃 8 位數 PIN**：裝置上印的是 11 位數手動配對碼，用 `install/windows/pin-from-pairing-code.ps1` 轉換。
-3. **mqtt_room 延遲 10-40 秒**：`mqtt_room` 約每 30 秒輪詢一次。改用 mqtt `binary_sensor`（`value_template: "ON"`、`off_delay`），有訊息即時變 ON。
-4. **Android BLE 發射預設功率最低**：在房間內會讀到 14-23 公尺。把 Transmit power 設 High、Advertise mode 設 Low Latency。
-5. **ESPresense RSSI 平滑 15 秒**：進房間要約 10 秒才反應。把 RSSI smoothing window 調成 500 ms。
-6. **門口位置分不出門內外**：單一節點無法判斷在門內還是門外。把 ESP32 放在房間離門最遠的一側，並用 max distance 限制範圍。
-7. **off_delay 1 秒會閃爍**：燈在 3 秒內亮、滅、亮。off_delay 請設 5 秒以上。
+# Pitfalls
+
+1. **Matter pairing times out**: the Docker Desktop VM blocks mDNS, so containers cannot find Matter devices. Fix: run matter-server on docker.io inside WSL Ubuntu with `--network=host`, and set `networkingMode=mirrored` in `.wslconfig`.
+2. **HA "Add shared device" only accepts an 8-digit PIN**: the code printed on the device is an 11-digit manual pairing code; convert it with `install/windows/pin-from-pairing-code.ps1`.
+3. **mqtt_room has a 10-40 second delay**: `mqtt_room` polls about every 30 seconds. Use an mqtt `binary_sensor` instead (`value_template: "ON"`, `off_delay`); it turns ON as soon as a message arrives.
+4. **Android BLE transmit power defaults to the lowest**: it reads 14-23 meters inside the room. Set Transmit power to High and Advertise mode to Low Latency.
+5. **ESPresense smooths RSSI over 15 seconds**: it takes about 10 seconds to react when you enter. Set the RSSI smoothing window to 500 ms.
+6. **Can't tell inside from outside at the doorway**: a single node cannot tell whether you are inside or outside the door. Put the ESP32 on the side of the room farthest from the door and limit the range with max distance.
+7. **off_delay of 1 second flickers**: the light goes on, off, on within 3 seconds. Set off_delay to 5 seconds or more.

@@ -1,7 +1,7 @@
-# 合併進 automations.yaml。entity_id 依你的環境調整
-# （binary_sensor.phone_in_room 由 configuration.example.yaml 的 name 產生）
+# Merge into automations.yaml. Adjust entity_id to your environment
+# (binary_sensor.phone_in_room is generated from the name in configuration.example.yaml)
 - id: zalio_light_on_enter
-  alias: Zalio 進房間開燈
+  alias: Zalio light on when entering room
   mode: single
   triggers:
     - trigger: state
@@ -12,7 +12,7 @@
       target:
         entity_id: <YOUR_SWITCH_ENTITY>
 - id: zalio_light_off_leave
-  alias: Zalio 離開房間關燈
+  alias: Zalio light off when leaving room
   mode: single
   triggers:
     - trigger: state

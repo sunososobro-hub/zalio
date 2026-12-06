@@ -1,11 +1,11 @@
 <#
-.SYNOPSIS  在 %USERPROFILE%\.wslconfig 加入 networkingMode=mirrored（可重複執行）。
+.SYNOPSIS  Add networkingMode=mirrored to %USERPROFILE%\.wslconfig (safe to re-run).
 #>
 param([string]$Path = (Join-Path $env:USERPROFILE '.wslconfig'))
 $lines = @()
 if (Test-Path $Path) { $lines = @(Get-Content $Path) }
 if ($lines -match '^\s*networkingMode\s*=\s*mirrored') {
-    Write-Host '已設定 mirrored，無需變更。'; return
+    Write-Host 'Already set to mirrored; no change needed.'; return
 }
 if ($lines -match '^\s*\[wsl2\]') {
     $out = foreach ($l in $lines) { $l; if ($l -match '^\s*\[wsl2\]') { 'networkingMode=mirrored' } }
@@ -13,4 +13,4 @@ if ($lines -match '^\s*\[wsl2\]') {
     $out = $lines + '[wsl2]' + 'networkingMode=mirrored'
 }
 $out | Set-Content -Encoding ASCII $Path
-Write-Host "已寫入 $Path 。請執行 'wsl --shutdown' 後重新開啟 WSL 才會生效。"
+Write-Host "Wrote $Path . Run 'wsl --shutdown' and reopen WSL for it to take effect."
