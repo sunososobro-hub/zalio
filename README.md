@@ -66,6 +66,10 @@ Read `docs/pitfalls.md` first for known gotchas.
 - The Mosquitto example uses `allow_anonymous true`, which is only suitable for a trusted home network; the firewall rules are limited to the Private profile.
 - WebSocket 9001 is bound to 127.0.0.1 only.
 
+## Voice control (optional)
+
+Wake word, then chat and switch lights: see [`voice/`](voice/README.md). Unlike the setup above, this sends audio after the wake word to OpenAI and costs money.
+
 ## License
 
 Apache-2.0; see `LICENSE` and `NOTICE`.

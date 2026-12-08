@@ -64,6 +64,10 @@
 - Mosquitto 範例是 `allow_anonymous true`，僅適合可信任的家用網路；防火牆規則限定 Private 設定檔。
 - WebSocket 9001 只綁 127.0.0.1。
 
+## 語音控制（選用）
+
+喊喚醒詞後聊天、開關燈，見 [`voice/`](voice/README.zh-TW.md)。這部分會把喚醒後的聲音送到 OpenAI 並收費，不屬於上面的「不需要雲端」。
+
 ## 授權
 
 Apache-2.0，見 `LICENSE` 與 `NOTICE`。

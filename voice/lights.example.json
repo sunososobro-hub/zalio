@@ -1,0 +1,8 @@
+{
+  "url": "http://127.0.0.1:8123/api/webhook/<YOUR_RANDOM_WEBHOOK_ID>",
+  "hint": "「客廳燈」=客廳左+客廳右。",
+  "lights": {
+    "客廳左": "switch.<YOUR_SWITCH_ENTITY_1>",
+    "客廳右": "switch.<YOUR_SWITCH_ENTITY_2>"
+  }
+}

@@ -8,3 +8,15 @@ secrets.yaml
 Thumbs.db
 .DS_Store
 .vscode/
+
+# private floor plan
+*.dwg
+*.dxf
+floor*.svg
+floor*.png
+calib*.json
+
+# voice: private config and sounds
+voice/lights.json
+voice/*.wav
+venv/

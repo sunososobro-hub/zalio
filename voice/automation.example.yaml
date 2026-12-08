@@ -1,0 +1,19 @@
+# Merge into automations.yaml. Use your own long random webhook_id and keep it private.
+- id: zalio_voice_lights
+  alias: Zalio 語音開關燈
+  mode: queued
+  triggers:
+  - trigger: webhook
+    webhook_id: <YOUR_RANDOM_WEBHOOK_ID>
+    allowed_methods: [POST]
+    local_only: true
+  conditions:
+  - condition: template
+    value_template: >
+      {{ trigger.json.action in ['on', 'off'] and trigger.json.entities is list
+         and trigger.json.entities | count > 0
+         and trigger.json.entities | reject('in', ['switch.<YOUR_SWITCH_ENTITY_1>', 'switch.<YOUR_SWITCH_ENTITY_2>']) | list | count == 0 }}
+  actions:
+  - action: "switch.turn_{{ trigger.json.action }}"
+    target:
+      entity_id: "{{ trigger.json.entities }}"
