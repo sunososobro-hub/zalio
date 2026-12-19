@@ -7,16 +7,19 @@
 
 ## 架構
 
-```
-你 → AI 助理 ──帶暗號──▶ 公開網址（Tailscale Funnel, HTTPS）
-                              │
-        ┌─────────────────────▼──────── 你家電腦 ──┐
-        │ proxy.py（對暗號、只放行白名單工具）       │
-        │        │ 帶 HA 權杖                       │
-        │ Home Assistant（MCP Server 整合、腳本）    │
-        └────────┬─────────────────────────────────┘
-                 ▼
-            燈、電視、冷氣
+```mermaid
+flowchart TD
+  U["🧑"] --> B
+  subgraph B["🗝️ 有暗號的管家都能進"]
+    direction LR
+    C["🤵 Claude"] ~~~ M["🤵 Muse"] ~~~ D["🤵 Duet"] ~~~ N["➕ …"]
+  end
+  B -- "🗝️" --> F["🌐 Tailscale Funnel"]
+  F --> P
+  subgraph H["🖥️ 你家電腦"]
+    P["🚪 proxy.py<br>✅ 白名單"] -- "🔑" --> A["🏠 Home Assistant"]
+  end
+  A --> X["💡 📺 ❄️"]
 ```
 
 ## 需要什麼

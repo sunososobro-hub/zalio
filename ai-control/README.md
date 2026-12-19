@@ -7,16 +7,19 @@ This part needs the internet and your own AI assistant account; your commands an
 
 ## Architecture
 
-```
-You → AI assistant ──secret key──▶ public URL (Tailscale Funnel, HTTPS)
-                                        │
-              ┌─────────────────────────▼──── your PC ──┐
-              │ proxy.py (checks key, tool allowlist)    │
-              │        │ with HA token                   │
-              │ Home Assistant (MCP Server, scripts)     │
-              └────────┬────────────────────────────────┘
-                       ▼
-                 lights, TV, AC
+```mermaid
+flowchart TD
+  U["🧑"] --> B
+  subgraph B["🗝️ Any assistant with the key can get in"]
+    direction LR
+    C["🤵 Claude"] ~~~ M["🤵 Muse"] ~~~ D["🤵 Duet"] ~~~ N["➕ …"]
+  end
+  B -- "🗝️" --> F["🌐 Tailscale Funnel"]
+  F --> P
+  subgraph H["🖥️ Your PC"]
+    P["🚪 proxy.py<br>✅ allowlist"] -- "🔑" --> A["🏠 Home Assistant"]
+  end
+  A --> X["💡 📺 ❄️"]
 ```
 
 ## Requirements
