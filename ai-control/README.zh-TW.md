@@ -7,6 +7,14 @@
 
 ## 架構
 
+![AI 助理把要求交給警衛室，警衛核對暗號和工具清單後，再請屋內管家操作家電](images/ai-home-zh-TW.webp)
+
+假設你說「把客廳冷氣開到 26 度」。AI 助理把要求送到警衛室（[proxy.py](proxy.py)）。警衛先核對暗號，再確認「控制冷氣」在允許的工具清單上。通過後，屋內管家（Home Assistant）才照著[操作手冊](scripts.example.yaml)調整冷氣。
+
+> 圖中的鑰匙是比喻。實際上，警衛用 `client_key.txt` 核對助理的暗號，再用自己保管的 `ha_token.txt` 聯絡管家。哪些家電能操作，還要看 Home Assistant 的公開設定和腳本指定的設備。
+
+### 指令怎麼傳到家裡
+
 ```mermaid
 flowchart TD
   U["🧑"] --> B
