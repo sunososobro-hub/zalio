@@ -1,0 +1,45 @@
+# Merge into scripts.yaml, replace the entity ids, then expose both scripts to Assist.
+tv_youtube_search:
+  alias: 電視 YouTube 搜尋
+  description: 在客廳電視用 YouTube 搜尋 query 指定的文字
+  fields:
+    query:
+      description: 要搜尋的文字
+      required: true
+      selector: { text: {} }
+  sequence:
+    - action: media_player.play_media
+      target: { entity_id: media_player.my_tv }
+      data:
+        media_content_type: url
+        media_content_id: "https://www.youtube.com/results?search_query={{ query | urlencode }}"
+ac_control:
+  alias: 冷氣控制
+  description: 控制冷氣。room 選客廳或房間；mode=cool 開冷氣、off 關機；temperature 為目標溫度
+  mode: queued
+  fields:
+    room:
+      required: true
+      selector: { select: { options: [客廳, 房間] } }
+    mode:
+      selector: { select: { options: ["off", cool, dry, fan_only, auto] } }
+    temperature:
+      selector: { number: { min: 16, max: 32 } }
+  variables:
+    ac: "{{ 'climate.living_room' if room == '客廳' else 'climate.bedroom' }}"
+  sequence:
+    - if:
+        - condition: template
+          value_template: "{{ mode is defined and mode | default('') != '' }}"
+      then:
+        - action: climate.set_hvac_mode
+          target: { entity_id: "{{ ac }}" }
+          data: { hvac_mode: "{{ mode }}" }
+    - if:
+        - condition: template
+          value_template: "{{ temperature is defined and temperature and mode | default('') != 'off' }}"
+      then:
+        - delay: { seconds: 3 }
+        - action: climate.set_temperature
+          target: { entity_id: "{{ ac }}" }
+          data: { temperature: "{{ temperature | float }}" }

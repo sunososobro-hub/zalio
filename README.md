@@ -70,6 +70,10 @@ Read `docs/pitfalls.md` first for known gotchas.
 
 Wake word, then chat and switch lights: see [`voice/`](voice/README.md). Unlike the setup above, this sends audio after the wake word to OpenAI and costs money.
 
+## AI assistant control (optional)
+
+Control lights, TV and AC by talking to Claude or Muse, see [`ai-control/`](ai-control/README.md). It needs the internet and your AI service, so it is not part of the "no cloud" setup above.
+
 ## License
 
 Apache-2.0; see `LICENSE` and `NOTICE`.

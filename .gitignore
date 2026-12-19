@@ -20,3 +20,6 @@ calib*.json
 voice/lights.json
 voice/*.wav
 venv/
+
+# AI control secrets
+ai-control/*.txt

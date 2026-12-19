@@ -68,6 +68,10 @@
 
 喊喚醒詞後聊天、開關燈，見 [`voice/`](voice/README.zh-TW.md)。這部分會把喚醒後的聲音送到 OpenAI 並收費，不屬於上面的「不需要雲端」。
 
+## AI 助理控制（選用）
+
+跟 Claude 或 Muse 說話就能控制燈、電視、冷氣，見 [`ai-control/`](ai-control/README.zh-TW.md)。這部分需要網路和你的 AI 服務，不屬於上面的「不需要雲端」。
+
 ## 授權
 
 Apache-2.0，見 `LICENSE` 與 `NOTICE`。
